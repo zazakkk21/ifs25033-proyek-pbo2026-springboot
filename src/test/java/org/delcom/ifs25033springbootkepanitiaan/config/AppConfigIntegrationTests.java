@@ -8,13 +8,11 @@ import org.delcom.ifs25033springbootkepanitiaan.domain.repository.IAcaraReposito
 import org.delcom.ifs25033springbootkepanitiaan.domain.repository.IAiRundownService;
 import org.delcom.ifs25033springbootkepanitiaan.domain.repository.IRundownItemRepository;
 import org.delcom.ifs25033springbootkepanitiaan.domain.repository.ISeksiRepository;
-import org.delcom.ifs25033springbootkepanitiaan.domain.repository.ITodoRepository;
 import org.delcom.ifs25033springbootkepanitiaan.domain.repository.IUserRepository;
 import org.delcom.ifs25033springbootkepanitiaan.usecase.AcaraUseCase;
 import org.delcom.ifs25033springbootkepanitiaan.usecase.RundownAiUseCase;
 import org.delcom.ifs25033springbootkepanitiaan.usecase.RundownUseCase;
 import org.delcom.ifs25033springbootkepanitiaan.usecase.SeksiUseCase;
-import org.delcom.ifs25033springbootkepanitiaan.usecase.TodoUseCase;
 import org.delcom.ifs25033springbootkepanitiaan.usecase.UserUseCase;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -52,8 +50,6 @@ class AppConfigIntegrationTests {
         assertInstanceOf(RundownAiUseCase.class, context.getBean(RundownAiUseCase.class));
         assertInstanceOf(DataSeeder.class, context.getBean(DataSeeder.class));
         assertInstanceOf(Clock.class, context.getBean(Clock.class));
-        assertInstanceOf(ITodoRepository.class, context.getBean(ITodoRepository.class));
-        assertInstanceOf(TodoUseCase.class, context.getBean(TodoUseCase.class));
         assertInstanceOf(IUserRepository.class, context.getBean(IUserRepository.class));
         assertInstanceOf(UserUseCase.class, context.getBean(UserUseCase.class));
         assertEquals(1, context.getBeanNamesForType(AppConfig.SchemaReady.class).length);

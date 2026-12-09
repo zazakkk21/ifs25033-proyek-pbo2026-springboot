@@ -1,12 +1,9 @@
 package org.delcom.ifs25033springbootkepanitiaan.config;
 
 import org.delcom.ifs25033springbootkepanitiaan.adapter.ai.OpenAiRundownService;
-import org.delcom.ifs25033springbootkepanitiaan.adapter.ai.OpenAiTodoService;
-import org.delcom.ifs25033springbootkepanitiaan.adapter.presenter.TodoPresenter;
 import org.delcom.ifs25033springbootkepanitiaan.adapter.repository.JdbcAcaraRepository;
 import org.delcom.ifs25033springbootkepanitiaan.adapter.repository.JdbcRundownItemRepository;
 import org.delcom.ifs25033springbootkepanitiaan.adapter.repository.JdbcSeksiRepository;
-import org.delcom.ifs25033springbootkepanitiaan.adapter.repository.JdbcTodoRepository;
 import org.delcom.ifs25033springbootkepanitiaan.adapter.repository.JdbcUserRepository;
 import org.delcom.ifs25033springbootkepanitiaan.adapter.repository.SchemaInitializer;
 import org.delcom.ifs25033springbootkepanitiaan.adapter.security.BCryptPasswordHasher;
@@ -16,16 +13,12 @@ import org.delcom.ifs25033springbootkepanitiaan.domain.repository.IAcaraReposito
 import org.delcom.ifs25033springbootkepanitiaan.domain.repository.IAiRundownService;
 import org.delcom.ifs25033springbootkepanitiaan.domain.repository.IRundownItemRepository;
 import org.delcom.ifs25033springbootkepanitiaan.domain.repository.ISeksiRepository;
-import org.delcom.ifs25033springbootkepanitiaan.domain.repository.ITodoAiService;
-import org.delcom.ifs25033springbootkepanitiaan.domain.repository.ITodoRepository;
 import org.delcom.ifs25033springbootkepanitiaan.domain.repository.IUserRepository;
 import org.delcom.ifs25033springbootkepanitiaan.usecase.AcaraUseCase;
 import org.delcom.ifs25033springbootkepanitiaan.usecase.AuthUseCase;
 import org.delcom.ifs25033springbootkepanitiaan.usecase.RundownAiUseCase;
 import org.delcom.ifs25033springbootkepanitiaan.usecase.RundownUseCase;
 import org.delcom.ifs25033springbootkepanitiaan.usecase.SeksiUseCase;
-import org.delcom.ifs25033springbootkepanitiaan.usecase.TodoAiUseCase;
-import org.delcom.ifs25033springbootkepanitiaan.usecase.TodoUseCase;
 import org.delcom.ifs25033springbootkepanitiaan.usecase.UserUseCase;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationRunner;
@@ -91,12 +84,6 @@ public class AppConfig {
 
     @Bean
     @DependsOn("schemaReady")
-    public ITodoRepository todoRepository(DataSource dataSource) {
-        return new JdbcTodoRepository(dataSource);
-    }
-
-    @Bean
-    @DependsOn("schemaReady")
     public IAcaraRepository acaraRepository(DataSource dataSource) {
         return new JdbcAcaraRepository(dataSource);
     }
@@ -114,31 +101,12 @@ public class AppConfig {
     }
 
     @Bean
-    public TodoUseCase todoUseCase(ITodoRepository todoRepository) {
-        return new TodoUseCase(todoRepository);
-    }
-
-    @Bean
-    public ITodoAiService todoAiService(
-            @Value("${OPENAI_ENDPOINT:https://delcom.org/api/v1}") String endpoint,
-            @Value("${OPENAI_KEY:key}") String key,
-            @Value("${OPENAI_MODEL:nama-model}") String model
-    ) {
-        return new OpenAiTodoService(endpoint, key, model);
-    }
-
-    @Bean
     public IAiRundownService aiRundownService(
             @Value("${OPENAI_ENDPOINT:}") String endpoint,
             @Value("${OPENAI_KEY:}") String key,
             @Value("${OPENAI_MODEL:}") String model
     ) {
         return new OpenAiRundownService(endpoint, key, model);
-    }
-
-    @Bean
-    public TodoAiUseCase todoAiUseCase(ITodoAiService todoAiService, ITodoRepository todoRepository) {
-        return new TodoAiUseCase(todoAiService, todoRepository);
     }
 
     @Bean
@@ -182,11 +150,6 @@ public class AppConfig {
     @Bean
     public UserUseCase userUseCase(IUserRepository userRepository, PasswordHasher passwordHasher) {
         return new UserUseCase(userRepository, passwordHasher);
-    }
-
-    @Bean
-    public TodoPresenter todoPresenter() {
-        return new TodoPresenter();
     }
 
     @Bean

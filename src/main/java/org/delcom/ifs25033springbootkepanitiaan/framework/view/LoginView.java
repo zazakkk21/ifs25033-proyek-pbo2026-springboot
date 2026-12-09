@@ -1,5 +1,6 @@
 package org.delcom.ifs25033springbootkepanitiaan.framework.view;
 
+import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.Key;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
@@ -120,8 +121,8 @@ public class LoginView extends VerticalLayout {
         add(card);
     }
 
-    private void setInnerInputId(com.vaadin.flow.component.Component component, String id) {
-        Runnable apply = () -> component.getElement().executeJs(
+    static void setInnerInputId(Component component, String id) {
+        component.addAttachListener(event -> component.getElement().executeJs(
                 "const applyId = () => {" +
                 "  const input = this.inputElement || this.querySelector('input');" +
                 "  if (input) {" +
@@ -136,9 +137,6 @@ public class LoginView extends VerticalLayout {
                 "  if (this.updateComplete) { this.updateComplete.then(applyId); }" +
                 "  const obs = new MutationObserver(() => { if (applyId()) obs.disconnect(); });" +
                 "  obs.observe(this, { childList: true, subtree: true });" +
-                "}", id);
-
-        apply.run();
-        component.addAttachListener(event -> apply.run());
+                "}", id));
     }
 }

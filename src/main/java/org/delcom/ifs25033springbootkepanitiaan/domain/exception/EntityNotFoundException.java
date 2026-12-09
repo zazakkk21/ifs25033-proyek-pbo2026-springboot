@@ -6,7 +6,7 @@ public class EntityNotFoundException extends DomainException {
     private final int id;
 
     public EntityNotFoundException(int id) {
-        this("Todo", id);
+        this("Pengguna", id);
     }
 
     public EntityNotFoundException(String namaEntitas, int id) {

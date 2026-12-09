@@ -41,6 +41,9 @@ public class RegisterView extends VerticalLayout {
         TextField fullName = new TextField("Nama Lengkap");
         TextField username = new TextField("Username");
         PasswordField password = new PasswordField("Password");
+        LoginView.setInnerInputId(fullName, "register-fullname");
+        LoginView.setInnerInputId(username, "register-username");
+        LoginView.setInnerInputId(password, "register-password");
         fullName.setWidthFull();
         username.setWidthFull();
         password.setWidthFull();
@@ -55,6 +58,7 @@ public class RegisterView extends VerticalLayout {
         loadingBar.setWidthFull();
 
         Button registerButton = new Button("Daftar");
+        registerButton.setId("register-submit");
 
         Runnable submit = () -> {
             loadingBar.setVisible(true);

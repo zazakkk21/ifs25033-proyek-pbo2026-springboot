@@ -7,11 +7,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class EntityNotFoundExceptionTests {
 
     @Test
-    void legacyConstructorKeepsTodoMessage() {
+    void defaultConstructorUsesUserEntityNameInMessage() {
         EntityNotFoundException exception = new EntityNotFoundException(5);
 
         assertEquals(5, exception.getId());
-        assertEquals("Todo dengan ID 5 tidak ditemukan.", exception.getMessage());
+        assertEquals("Pengguna dengan ID 5 tidak ditemukan.", exception.getMessage());
     }
 
     @Test

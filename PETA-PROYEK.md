@@ -30,7 +30,8 @@
 
 ## Repository
 
-- `SchemaInitializer` membuat tabel `users`, `todos`, `acara`, `seksi`, dan `rundown_item` sesuai urutan foreign key.
+- `SchemaInitializer` membuat tabel `users`, `acara`, `seksi`, dan `rundown_item` sesuai urutan foreign key.
+- Tabel `todos` tidak lagi dibuat. Inisialisasi skema juga tidak menghapus tabel lama yang mungkin masih ada di database.
 - `JdbcAcaraRepository`, `JdbcSeksiRepository`, dan `JdbcRundownItemRepository` memakai JDBC ber-parameter untuk menyimpan data di PostgreSQL/H2.
 - `InMemoryAcaraRepository`, `InMemorySeksiRepository`, dan `InMemoryRundownItemRepository` menyediakan penyimpanan sementara serta ID otomatis untuk pengujian use case.
 - `ON DELETE CASCADE` pada relasi acara menghapus seksi dan item rundown miliknya. `ON DELETE SET NULL` pada relasi seksi menjaga item rundown tetap ada dan mengosongkan `seksi_id` jika seksinya dihapus.
@@ -41,6 +42,15 @@
 - Tes repository mencakup CRUD, hasil kosong/terisi, nilai nullable, generated key yang tidak tersedia, relasi foreign key, serta pembungkusan `SQLException`, termasuk kegagalan saat resource JDBC ditutup.
 - `findById` menghitung hasil sementara di dalam blok `ResultSet`, menutup resource, lalu mengembalikan satu hasil. Bentuk ini menghindari jalur cleanup duplikat dari beberapa `return` di dalam `try-with-resources`.
 - Tes InMemory digunakan untuk menguji use case secara deterministik tanpa I/O.
+
+## Tes kategori autentikasi dan cakupan
+
+- `DotEnvTests` memakai file sementara dan overload `load(Path)` untuk menguji format serta penanganan file; pengujian `load()` mengisolasi pemeriksaan file sehingga tidak membuka `.env` milik pengguna. Properti yang dibuat tes selalu dibersihkan.
+- `AppMainTests` memock `DotEnv` dan `SpringApplication`, sehingga `App.main` diuji tanpa membaca file konfigurasi asli atau menyalakan konteks Spring.
+- Tes `AuthUseCase` dan `UserUseCase` memakai repository InMemory serta BCrypt; tes mencakup validasi kredensial, autentikasi, profil, foto, dan akun root.
+- `JdbcUserRepositoryTests` memakai H2 mode PostgreSQL dan mencakup CRUD, username unik, foto nullable, generated key, serta pembungkusan kegagalan SQL dan penutupan resource.
+- `DomainExceptionTests` dan `UserTests` menguji constructor, getter, perubahan state, role, dan kontrak checked exception/serializable.
+- JaCoCo memeriksa counter INSTRUCTION, BRANCH, LINE, METHOD, dan CLASS dengan ambang 100%. Jangan menurunkan ambang atau menambah exclude; verifikasi rilis memakai `./mvnw -B clean verify -Pproduction`.
 
 ## Use case
 
@@ -61,10 +71,9 @@
 - `AppConfig` menjadi composition root: bean repository JDBC diekspos sebagai interface domain, lalu dirangkai ke use case.
 - `IAcaraRepository`, `ISeksiRepository`, dan `IRundownItemRepository` memakai implementasi JDBC; `IAiRundownService` memakai `OpenAiRundownService` dengan konfigurasi endpoint, kunci, dan model dari environment.
 - `AcaraUseCase`, `SeksiUseCase`, `RundownUseCase`, dan `RundownAiUseCase` disediakan sebagai bean untuk lapisan tampilan.
-- Bean `schemaReady` menjalankan `SchemaInitializer` satu kali. Bean repository JDBC memiliki `@DependsOn("schemaReady")`, sehingga tabel users, todos, acara, seksi, dan rundown_item selesai dibuat sebelum repository tersedia.
+- Bean `schemaReady` menjalankan `SchemaInitializer` satu kali. Bean repository JDBC memiliki `@DependsOn("schemaReady")`, sehingga tabel users, acara, seksi, dan rundown_item selesai dibuat sebelum repository tersedia.
 - `seedRootAdmin` dijalankan lebih dulu daripada `DataSeeder` melalui `@Order`. `DataSeeder` mencari akun admin terkonfigurasi dan menambahkan tiga acara contoh beserta seksi dan item melalui use case hanya jika admin ada dan daftar acara masih kosong.
 - Bean `Clock.systemDefaultZone()` menyediakan tanggal relatif; tes seeder memakai `Clock.fixed` agar tanggal deterministik.
-- Bean `ITodoRepository`, `TodoUseCase`, dan layanan Todo tetap disediakan sementara selama migrasi tampilan ke Fase 7.
 - Tes integrasi AppConfig memakai profil `test` dengan H2 mode PostgreSQL. Layanan AI hanya dibuat sebagai bean; tidak ada pemanggilan endpoint jaringan.
 
 ## Dashboard acara
@@ -75,6 +84,8 @@
 - Cover opsional diperiksa sebagai gambar PNG/JPG/WEBP maksimal 2 MB, lalu ditaruh di `covers/acara` melalui `FileStorage` dengan nama acak. `FileStorage.resolve` menolak path kosong atau yang keluar dari direktori upload.
 - Saat acara dihapus, use case menghapus data acara (beserta seksi dan item rundown melalui foreign key CASCADE); view kemudian menghapus berkas cover secara best-effort. Kegagalan hapus berkas dicatat tanpa membatalkan penghapusan data. Mengganti atau menghapus cover acara juga membersihkan berkas lama setelah perubahan data berhasil.
 - `MainLayout` mengarahkan menu utama ke Acara Saya; login dan registrasi juga mengarahkan pengguna yang berhasil masuk ke halaman tersebut.
+- Pengguna yang sudah masuk dan membuka `/login` atau `/register` diarahkan ke `/`. Pengguna yang belum masuk dan membuka `/` atau `/profile` diarahkan ke `/login` melalui penjagaan `MainLayout`.
+- ID `login-username`, `login-password`, `register-fullname`, `register-username`, dan `register-password` dipasang pada elemen input native saat komponen terpasang, melalui JavaScript yang mengakses `inputElement` (atau mencari input di dalam komponen). ID tombol `login-submit` dan `register-submit` dipasang langsung pada tombol.
 
 ## Detail acara
 
@@ -92,8 +103,6 @@
 - Pengguna dengan peran `ADMIN` dapat membuka menu Pengguna dan melihat daftar akun serta jumlah acara. Pengguna biasa hanya menggunakan halaman miliknya sendiri.
 - Akses `/users` dan `/user-acara/{id}` dijaga dua lapis: `MainLayout` memeriksa login dan peran untuk route admin, lalu `UsersView` atau `UserAcaraView` memeriksa peran lagi sebelum memuat data. Ini mencegah akses langsung melalui alamat URL menampilkan data admin.
 - `UserAcaraView` hanya-baca: admin dapat melihat ringkasan dan daftar acara pengguna, lalu membuka dialog seksi serta item. Halaman tidak menyediakan aksi simpan, ubah, atau hapus agar peninjauan data tidak mengubah kepemilikan atau isi acara.
-- `UserTodosView` diganti oleh `UserAcaraView`; model, use case, dan repository Todo lain tetap dipertahankan sampai fase pembersihan.
-
 ## Status pengerjaan
 
 - Fase 1: kerangka aplikasi dan autentikasi dari proyek acuan.
@@ -103,9 +112,9 @@
 - Fase 4: use case acara, seksi, rundown, dan AI beserta tes.
 - Fase 5: integrasi AI rundown HTTP, implementasi InMemory, dan tes mock tanpa jaringan.
 - Fase 6: perakitan bean Spring, urutan inisialisasi skema, dan data contoh yang hanya ditambahkan saat belum ada acara.
-- Fase 7a: dashboard acara baca-saja dan penggantian route utama Todo.
+- Fase 7a: dashboard acara baca-saja pada route utama.
 - Fase 7b: tambah, ubah, hapus acara serta unggah/pratinjau cover pada dashboard.
 - Fase 7c: halaman detail acara dengan tab Seksi, Rundown, dan Persiapan.
 - Fase 7d: permintaan rancangan AI asinkron, pratinjau hasil, dan penyimpanan pilihan pengguna.
 - Fase 7e: daftar pengguna serta acara pengguna untuk admin dalam mode hanya-baca.
-- Fase 7f: pembersihan kelas dan alur Todo yang tersisa.
+- Fase 7f: penghapusan modul daftar tugas bawaan acuan, pembersihan skema, dan penambahan ID pengujian login/registrasi.
