@@ -1,0 +1,37 @@
+spring:
+  application:
+    name: ifs25033-proyek-pbo2026-springboot-kepanitiaan
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_DATABASE:proyek_pbo2026_kepanitiaan}}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:}
+    driver-class-name: ${DB_DRIVER:org.postgresql.Driver}
+  sql:
+    init:
+      mode: never
+  devtools:
+    restart:
+      enabled: true
+      poll-interval: 1s
+      quiet-period: 400ms
+    liveload:
+      enabled: true
+
+server:
+  port: ${APP_PORT:${PORT:8080}}
+  servlet:
+    session:
+      timeout: 8h
+      cookie:
+        name: KEPANITIAANSESSION
+        http-only: true
+
+app:
+  root-username: ${ROOT_USERNAME:admin}
+  root-password: ${ROOT_PASSWORD:admin}
+  upload-dir: ${UPLOAD_DIR:uploads}
+
+vaadin:
+  launch-browser: false
+  liveReload:
+    enabled: true

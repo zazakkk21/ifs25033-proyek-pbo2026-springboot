@@ -1,0 +1,11 @@
+body {
+    background: #f7f9fc;
+}
+
+vaadin-app-layout {
+    --lumo-primary-color: #2563eb;
+}
+
+vaadin-grid {
+    border-radius: 8px;
+}
