@@ -9,10 +9,10 @@
         <relativePath/>
     </parent>
     <groupId>org.delcom</groupId>
-    <artifactId>ifs25033-proyek-pbo2026-springboot-kepanitiaan</artifactId>
+    <artifactId>ifs25033-proyek-pbo2026-springboot</artifactId>
     <version>0.0.1-SNAPSHOT</version>
-    <name>ifs25033-proyek-pbo2026-springboot-kepanitiaan</name>
-    <description>ifs25033-proyek-pbo2026-springboot-kepanitiaan</description>
+    <name>ifs25033-proyek-pbo2026-springboot</name>
+    <description>ifs25033-proyek-pbo2026-springboot</description>
     <url/>
     <licenses>
         <license/>

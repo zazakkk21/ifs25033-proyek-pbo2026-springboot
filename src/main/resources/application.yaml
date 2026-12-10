@@ -1,6 +1,6 @@
 spring:
   application:
-    name: ifs25033-proyek-pbo2026-springboot-kepanitiaan
+    name: ifs25033-proyek-pbo2026-springboot
   datasource:
     url: ${DB_URL:jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_DATABASE:proyek_pbo2026_kepanitiaan}}
     username: ${DB_USERNAME:postgres}

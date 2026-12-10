@@ -2,7 +2,7 @@
 
 ## Identitas
 
-- Nama Maven: `ifs25033-proyek-pbo2026-springboot-kepanitiaan`
+- Nama Maven: `ifs25033-proyek-pbo2026-springboot`
 - Paket Java: `org.delcom.ifs25033springbootkepanitiaan`
 - Basis data utama: PostgreSQL `proyek_pbo2026_kepanitiaan`
 
