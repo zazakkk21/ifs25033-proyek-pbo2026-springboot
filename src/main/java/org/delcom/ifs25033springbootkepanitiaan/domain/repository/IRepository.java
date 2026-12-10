@@ -10,7 +10,6 @@ import java.util.function.Predicate;
  * @param <T>  tipe entitas domain
  * @param <ID> tipe data identifier entitas
  */
-// ID sengaja dipertahankan agar jenis parameter identifier langsung terbaca.
 public interface IRepository<T, ID> {
     /** Mengambil semua data entitas. */
     List<T> findAll();
