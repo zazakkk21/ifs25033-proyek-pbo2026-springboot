@@ -9,5 +9,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 class AppTests {
     @Test
     void contextLoads() {
+        // Sengaja kosong: @SpringBootTest memverifikasi konteks berhasil dimuat.
     }
 }

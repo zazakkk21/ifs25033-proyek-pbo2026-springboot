@@ -82,6 +82,24 @@ public class AcaraDetailView extends VerticalLayout implements HasUrlParameter<I
     private VerticalLayout tabContent;
     private boolean aiBusy;
 
+    private record ItemFormFields(
+            TextField title,
+            TextArea description,
+            Select<Integer> section,
+            TimePicker start,
+            TimePicker end
+    ) {
+    }
+
+    private record ItemDialogForm(
+            ItemFormFields fields,
+            Dialog dialog,
+            ProgressBar loading,
+            Button save,
+            Button cancel
+    ) {
+    }
+
     public AcaraDetailView(
             AcaraUseCase acaraUseCase,
             SeksiUseCase seksiUseCase,
@@ -358,7 +376,7 @@ public class AcaraDetailView extends VerticalLayout implements HasUrlParameter<I
         search.setWidth("min(420px, 100%)");
 
         Grid<RundownItem> grid = new Grid<>(RundownItem.class, false);
-        grid.addComponentColumn(item -> buildDoneCheckbox(item, category, search, status, sections, grid))
+        grid.addComponentColumn(item -> buildDoneCheckbox(item, category, search, status, grid))
                 .setHeader("Selesai").setAutoWidth(true).setFlexGrow(0);
         grid.addColumn(this::formatTimeRange).setHeader("Waktu").setAutoWidth(true);
         grid.addColumn(RundownItem::getJudul).setHeader("Judul").setFlexGrow(1);
@@ -372,7 +390,7 @@ public class AcaraDetailView extends VerticalLayout implements HasUrlParameter<I
         grid.setMinHeight("260px");
         GridStyles.apply(grid);
 
-        Runnable reload = () -> loadItems(category, search, status, sections, grid);
+        Runnable reload = () -> loadItems(category, search, status, grid);
         search.addValueChangeListener(event -> reload.run());
         status.addValueChangeListener(event -> {
             if (event.isFromClient()) {
@@ -392,7 +410,6 @@ public class AcaraDetailView extends VerticalLayout implements HasUrlParameter<I
             KategoriItem category,
             TextField search,
             Select<RundownStatusFilter> status,
-            List<Seksi> sections,
             Grid<RundownItem> grid
     ) {
         Checkbox done = new Checkbox();
@@ -411,7 +428,7 @@ public class AcaraDetailView extends VerticalLayout implements HasUrlParameter<I
             } catch (RuntimeException exception) {
                 showUnexpectedError("mengubah status item", exception);
             }
-            runSafely("memuat ulang item", () -> loadItems(category, search, status, sections, grid));
+            runSafely("memuat ulang item", () -> loadItems(category, search, status, grid));
         });
         return done;
     }
@@ -424,7 +441,7 @@ public class AcaraDetailView extends VerticalLayout implements HasUrlParameter<I
             List<Seksi> sections,
             Grid<RundownItem> grid
     ) {
-        Runnable reload = () -> loadItems(category, search, status, sections, grid);
+        Runnable reload = () -> loadItems(category, search, status, grid);
         Button edit = new Button("Ubah", VaadinIcon.EDIT.create(),
                 event -> runSafely(
                         "membuka dialog ubah item",
@@ -433,7 +450,7 @@ public class AcaraDetailView extends VerticalLayout implements HasUrlParameter<I
         edit.getElement().setAttribute("title", "Ubah item");
         Button delete = new Button("Hapus", VaadinIcon.TRASH.create(),
                 event -> runSafely("membuka konfirmasi hapus item",
-                        () -> confirmDeleteItem(item, category, reload)));
+                        () -> confirmDeleteItem(item, reload)));
         delete.addThemeVariants(ButtonVariant.LUMO_ERROR);
         delete.getElement().setAttribute("title", "Hapus item");
         HorizontalLayout actions = new HorizontalLayout(edit, delete);
@@ -445,7 +462,6 @@ public class AcaraDetailView extends VerticalLayout implements HasUrlParameter<I
             KategoriItem category,
             TextField search,
             Select<RundownStatusFilter> status,
-            List<Seksi> sections,
             Grid<RundownItem> grid
     ) {
         try {
@@ -511,47 +527,11 @@ public class AcaraDetailView extends VerticalLayout implements HasUrlParameter<I
         Button save = new Button("Simpan", VaadinIcon.CHECK.create());
         save.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
         Button cancel = new Button("Batal", VaadinIcon.CLOSE.create(), event -> dialog.close());
-        save.addClickListener(event -> {
-            setBusy(true, loading, save, cancel);
-            try {
-                User user = requireUser();
-                if (editing) {
-                    boolean clearTime = start.getValue() == null && end.getValue() == null;
-                    rundownUseCase.updateItemForUser(
-                            user.getId(),
-                            item.getId(),
-                            section.getValue(),
-                            section.getValue() == null,
-                            title.getValue(),
-                            description.getValue(),
-                            start.getValue(),
-                            end.getValue(),
-                            clearTime
-                    );
-                } else {
-                    rundownUseCase.addItem(
-                            user.getId(),
-                            acaraId,
-                            section.getValue(),
-                            category,
-                            title.getValue(),
-                            description.getValue(),
-                            start.getValue(),
-                            end.getValue()
-                    );
-                }
-                reload.run();
-                refreshProgress();
-                showSuccess(editing ? "Item berhasil diperbarui." : "Item berhasil ditambahkan.");
-                dialog.close();
-            } catch (DomainException exception) {
-                setBusy(false, loading, save, cancel);
-                showError(exception.getMessage());
-            } catch (RuntimeException exception) {
-                setBusy(false, loading, save, cancel);
-                showUnexpectedError(editing ? "mengubah item" : "menyimpan item", exception);
-            }
-        });
+        ItemFormFields fields = new ItemFormFields(title, description, section, start, end);
+        ItemDialogForm form = new ItemDialogForm(
+                fields, dialog, loading, save, cancel
+        );
+        save.addClickListener(event -> saveItem(item, category, form, reload));
 
         VerticalLayout body = new VerticalLayout(title, description, section, times, loading);
         body.setPadding(false);
@@ -560,7 +540,62 @@ public class AcaraDetailView extends VerticalLayout implements HasUrlParameter<I
         dialog.open();
     }
 
-    private void confirmDeleteItem(RundownItem item, KategoriItem category, Runnable reload) {
+    private void saveItem(
+            RundownItem item,
+            KategoriItem category,
+            ItemDialogForm form,
+            Runnable reload
+    ) {
+        setBusy(true, form.loading(), form.save(), form.cancel());
+        try {
+            persistItem(requireUser().getId(), item, category, form);
+            reload.run();
+            refreshProgress();
+            showSuccess(item == null ? "Item berhasil ditambahkan." : "Item berhasil diperbarui.");
+            form.dialog().close();
+        } catch (DomainException exception) {
+            setBusy(false, form.loading(), form.save(), form.cancel());
+            showError(exception.getMessage());
+        } catch (RuntimeException exception) {
+            setBusy(false, form.loading(), form.save(), form.cancel());
+            showUnexpectedError(
+                    item == null ? "menyimpan item" : "mengubah item",
+                    exception
+            );
+        }
+    }
+
+    private void persistItem(int userId, RundownItem item, KategoriItem category, ItemDialogForm form)
+            throws DomainException {
+        if (item != null) {
+            boolean clearTime = form.fields().start().getValue() == null
+                    && form.fields().end().getValue() == null;
+            rundownUseCase.updateItemForUser(
+                    userId,
+                    item.getId(),
+                    form.fields().section().getValue(),
+                    form.fields().section().getValue() == null,
+                    form.fields().title().getValue(),
+                    form.fields().description().getValue(),
+                    form.fields().start().getValue(),
+                    form.fields().end().getValue(),
+                    clearTime
+            );
+        } else {
+            rundownUseCase.addItem(
+                    userId,
+                    acaraId,
+                    form.fields().section().getValue(),
+                    category,
+                    form.fields().title().getValue(),
+                    form.fields().description().getValue(),
+                    form.fields().start().getValue(),
+                    form.fields().end().getValue()
+            );
+        }
+    }
+
+    private void confirmDeleteItem(RundownItem item, Runnable reload) {
         Dialog dialog = new Dialog();
         Paragraph warning = new Paragraph("Yakin ingin menghapus item \"" + item.getJudul() + "\"?");
         ProgressBar loading = createLoadingBar();

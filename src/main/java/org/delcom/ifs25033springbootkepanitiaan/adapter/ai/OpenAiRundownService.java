@@ -28,8 +28,9 @@ import java.util.regex.Pattern;
  */
 public class OpenAiRundownService implements IAiRundownService {
     private static final String DEFAULT_MODEL = "gpt-4o-mini";
+    private static final String CONTENT_FIELD = "content";
     private static final DateTimeFormatter TIME_FORMAT = DateTimeFormatter.ofPattern("HH:mm", Locale.ROOT);
-    private static final Pattern TIME_PATTERN = Pattern.compile("[0-9]{2}:[0-9]{2}");
+    private static final Pattern TIME_PATTERN = Pattern.compile("\\d{2}:\\d{2}");
     private static final String SYSTEM_PROMPT = """
             Anda adalah asisten perencana kepanitiaan acara kampus.
             Kembalikan HANYA JSON array valid tanpa markdown atau teks tambahan.
@@ -139,10 +140,10 @@ public class OpenAiRundownService implements IAiRundownService {
         Map<String, Object> payload = Map.of(
                 "model", selectedModel,
                 "messages", List.of(
-                        Map.of("role", "system", "content", SYSTEM_PROMPT),
+                        Map.of("role", "system", CONTENT_FIELD, SYSTEM_PROMPT),
                         Map.of(
                                 "role", "user",
-                                "content", "Nama acara: " + safeText(namaAcara)
+                                CONTENT_FIELD, "Nama acara: " + safeText(namaAcara)
                                         + "\nDeskripsi acara: " + safeText(deskripsi)
                                         + "\nInstruksi pengguna: " + instruksi
                         )
@@ -164,7 +165,7 @@ public class OpenAiRundownService implements IAiRundownService {
                 throw new DomainException("Respon AI tidak memiliki pilihan (choices)");
             }
             JsonNode message = choices.get(0).get("message");
-            JsonNode contentNode = message == null ? null : message.get("content");
+            JsonNode contentNode = message == null ? null : message.get(CONTENT_FIELD);
             if (contentNode == null || contentNode.isNull()) {
                 throw new DomainException("Konten respon AI kosong");
             }

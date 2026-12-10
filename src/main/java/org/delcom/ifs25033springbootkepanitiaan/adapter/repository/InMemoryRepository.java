@@ -15,6 +15,7 @@ import java.util.function.Predicate;
  * @param <T>  tipe entitas domain
  * @param <ID> tipe data identifier unik entitas
  */
+// ID sengaja dipertahankan agar jenis parameter identifier langsung terbaca.
 public abstract class InMemoryRepository<T, ID> implements IRepository<T, ID> {
     /** Penyimpanan data entitas di memori. */
     protected final List<T> data = new ArrayList<>();

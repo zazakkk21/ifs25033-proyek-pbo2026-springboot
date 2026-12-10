@@ -107,14 +107,33 @@ public class RundownUseCase {
         if (judul != null) {
             validateJudul(judul);
         }
-        Integer updatedSeksiId = clearSeksi ? null : seksiId == null ? item.getSeksiId() : seksiId;
+        Integer updatedSeksiId;
+        if (clearSeksi) {
+            updatedSeksiId = null;
+        } else if (seksiId == null) {
+            updatedSeksiId = item.getSeksiId();
+        } else {
+            updatedSeksiId = seksiId;
+        }
         if (!clearSeksi && seksiId != null) {
             validateSeksi(item.getAcaraId(), seksiId);
         }
-        LocalTime updatedWaktuMulai = clearWaktu
-                ? null : waktuMulai == null ? item.getWaktuMulai() : waktuMulai;
-        LocalTime updatedWaktuSelesai = clearWaktu
-                ? null : waktuSelesai == null ? item.getWaktuSelesai() : waktuSelesai;
+        LocalTime updatedWaktuMulai;
+        if (clearWaktu) {
+            updatedWaktuMulai = null;
+        } else if (waktuMulai == null) {
+            updatedWaktuMulai = item.getWaktuMulai();
+        } else {
+            updatedWaktuMulai = waktuMulai;
+        }
+        LocalTime updatedWaktuSelesai;
+        if (clearWaktu) {
+            updatedWaktuSelesai = null;
+        } else if (waktuSelesai == null) {
+            updatedWaktuSelesai = item.getWaktuSelesai();
+        } else {
+            updatedWaktuSelesai = waktuSelesai;
+        }
         validateWaktu(updatedWaktuMulai, updatedWaktuSelesai);
 
         item.changeSeksiId(updatedSeksiId);
