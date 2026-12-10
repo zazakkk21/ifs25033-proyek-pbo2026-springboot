@@ -115,8 +115,8 @@ public class AcaraView extends VerticalLayout {
         HorizontalLayout summary = new HorizontalLayout(
                 createSummaryCard("Total Acara", totalAcara, "#DBEAFE", "#1D4ED8", "#1E40AF"),
                 createSummaryCard("Total Item Rundown", totalItem, "#EDE9FE", "#7C3AED", "#5B21B6"),
-                createSummaryCard("Item Belum Selesai", itemBelumSelesai, "#FEF3C7", "#D97706", "#92400E"),
-                createSummaryCard("Acara Mendekati (7 hari)", acaraMendekati, "#DCFCE7", "#16A34A", "#166534")
+                createSummaryCard("Item Belum Selesai", itemBelumSelesai, "#FEF3C7", "#92400E", "#92400E"),
+                createSummaryCard("Acara Mendekati (7 hari)", acaraMendekati, "#DCFCE7", "#15803D", "#166534")
         );
         summary.setWidthFull();
         summary.setSpacing(true);

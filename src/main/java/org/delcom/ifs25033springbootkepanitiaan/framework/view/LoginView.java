@@ -29,6 +29,7 @@ import org.delcom.ifs25033springbootkepanitiaan.usecase.AuthUseCase;
 public class LoginView extends VerticalLayout {
 
     public LoginView(AuthUseCase authUseCase, IUserRepository userRepository) {
+        getElement().setAttribute("role", "main");
         if (AuthSession.currentUser(userRepository).isPresent()) {
             UI.getCurrent().navigate(AcaraView.class);
             return;

@@ -1,6 +1,7 @@
 package org.delcom.ifs25033springbootkepanitiaan.framework.view;
 
 import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.HasElement;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.applayout.AppLayout;
 import com.vaadin.flow.component.applayout.DrawerToggle;
@@ -58,6 +59,7 @@ public class MainLayout extends AppLayout implements BeforeEnterObserver, AfterN
         header.expand(brandTitle);
         header.setWidthFull();
         header.setPadding(true);
+        header.getElement().setAttribute("role", "banner");
         header.getStyle()
                 .set("background", "#FFFFFF")
                 .set("border-bottom", "1px solid #E5E7EB");
@@ -225,6 +227,9 @@ public class MainLayout extends AppLayout implements BeforeEnterObserver, AfterN
 
     private void createDrawer() {
         VerticalLayout drawer = new VerticalLayout();
+        drawer.getElement()
+                .setAttribute("role", "navigation")
+                .setAttribute("aria-label", "Menu utama");
         drawer.setSizeFull();
         drawer.setPadding(false);
         drawer.setSpacing(false);
@@ -360,6 +365,14 @@ public class MainLayout extends AppLayout implements BeforeEnterObserver, AfterN
     public void afterNavigation(AfterNavigationEvent event) {
         highlightActive(event.getLocation().getPath());
         refreshHeaderAvatar(AuthSession.currentUser(userRepository).orElse(null));
+    }
+
+    @Override
+    public void showRouterLayoutContent(HasElement content) {
+        if (content != null) {
+            content.getElement().setAttribute("role", "main");
+        }
+        super.showRouterLayoutContent(content);
     }
 
     @Override

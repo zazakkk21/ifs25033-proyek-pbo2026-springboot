@@ -146,8 +146,8 @@ public class UserAcaraView extends VerticalLayout implements HasUrlParameter<Int
         HorizontalLayout cards = new HorizontalLayout(
                 createSummaryCard("Total Acara", summary.totalAcara(), "#DBEAFE", "#1D4ED8"),
                 createSummaryCard("Total Item Rundown", summary.totalItem(), "#EDE9FE", "#7C3AED"),
-                createSummaryCard("Item Belum Selesai", summary.itemBelumSelesai(), "#FEF3C7", "#D97706"),
-                createSummaryCard("Acara Mendekati (7 hari)", summary.acaraMendekati(), "#DCFCE7", "#16A34A")
+                createSummaryCard("Item Belum Selesai", summary.itemBelumSelesai(), "#FEF3C7", "#92400E"),
+                createSummaryCard("Acara Mendekati (7 hari)", summary.acaraMendekati(), "#DCFCE7", "#15803D")
         );
         cards.setWidthFull();
         cards.setSpacing(true);
