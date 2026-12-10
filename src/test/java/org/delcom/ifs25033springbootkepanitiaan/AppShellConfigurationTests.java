@@ -21,6 +21,21 @@ class AppShellConfigurationTests {
                 "description",
                 "Aplikasi untuk merencanakan acara dan kepanitiaan kampus."
         );
+        verify(settings).addInlineWithContents(
+                "document.documentElement.lang='id';"
+                        + "const hideConnectionIndicator = (node) => {"
+                        + "if (!(node instanceof Element)) return;"
+                        + "if (node.matches('vaadin-connection-indicator')) "
+                        + "node.setAttribute('aria-hidden','true');"
+                        + "node.querySelectorAll('vaadin-connection-indicator').forEach(indicator => "
+                        + "indicator.setAttribute('aria-hidden','true'));"
+                        + "};"
+                        + "hideConnectionIndicator(document.documentElement);"
+                        + "new MutationObserver(records => records.forEach(record => "
+                        + "record.addedNodes.forEach(hideConnectionIndicator)))"
+                        + ".observe(document.documentElement,{childList:true,subtree:true});",
+                Inline.Wrapping.JAVASCRIPT
+        );
         verifyStylesheet(settings, "/lumo/lumo.css");
         verifyStylesheet(settings, "/styles.css");
     }

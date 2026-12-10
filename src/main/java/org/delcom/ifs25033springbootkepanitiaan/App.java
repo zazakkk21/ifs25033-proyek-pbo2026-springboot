@@ -16,6 +16,21 @@ public class App implements AppShellConfigurator {
     @Override
     public void configurePage(AppShellSettings settings) {
         settings.addMetaTag("description", "Aplikasi untuk merencanakan acara dan kepanitiaan kampus.");
+        settings.addInlineWithContents(
+                "document.documentElement.lang='id';"
+                        + "const hideConnectionIndicator = (node) => {"
+                        + "if (!(node instanceof Element)) return;"
+                        + "if (node.matches('vaadin-connection-indicator')) "
+                        + "node.setAttribute('aria-hidden','true');"
+                        + "node.querySelectorAll('vaadin-connection-indicator').forEach(indicator => "
+                        + "indicator.setAttribute('aria-hidden','true'));"
+                        + "};"
+                        + "hideConnectionIndicator(document.documentElement);"
+                        + "new MutationObserver(records => records.forEach(record => "
+                        + "record.addedNodes.forEach(hideConnectionIndicator)))"
+                        + ".observe(document.documentElement,{childList:true,subtree:true});",
+                Inline.Wrapping.JAVASCRIPT
+        );
         addPreloadedStylesheet(settings, "/lumo/lumo.css");
         addPreloadedStylesheet(settings, "/styles.css");
     }
