@@ -7,8 +7,10 @@ import org.delcom.ifs25033springbootkepanitiaan.adapter.repository.JdbcSeksiRepo
 import org.delcom.ifs25033springbootkepanitiaan.adapter.repository.JdbcUserRepository;
 import org.delcom.ifs25033springbootkepanitiaan.adapter.repository.SchemaInitializer;
 import org.delcom.ifs25033springbootkepanitiaan.adapter.security.BCryptPasswordHasher;
+import org.delcom.ifs25033springbootkepanitiaan.adapter.security.HmacSessionTokenService;
 import org.delcom.ifs25033springbootkepanitiaan.adapter.storage.FileStorage;
 import org.delcom.ifs25033springbootkepanitiaan.domain.PasswordHasher;
+import org.delcom.ifs25033springbootkepanitiaan.domain.SessionTokenService;
 import org.delcom.ifs25033springbootkepanitiaan.domain.repository.IAcaraRepository;
 import org.delcom.ifs25033springbootkepanitiaan.domain.repository.IAiRundownService;
 import org.delcom.ifs25033springbootkepanitiaan.domain.repository.IRundownItemRepository;
@@ -20,6 +22,7 @@ import org.delcom.ifs25033springbootkepanitiaan.usecase.RundownAiUseCase;
 import org.delcom.ifs25033springbootkepanitiaan.usecase.RundownUseCase;
 import org.delcom.ifs25033springbootkepanitiaan.usecase.SeksiUseCase;
 import org.delcom.ifs25033springbootkepanitiaan.usecase.UserUseCase;
+import org.delcom.ifs25033springbootkepanitiaan.framework.auth.AuthSession;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Bean;
@@ -32,6 +35,8 @@ import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 import javax.sql.DataSource;
+import java.nio.charset.StandardCharsets;
+import java.security.SecureRandom;
 import java.time.Clock;
 
 /**
@@ -40,6 +45,7 @@ import java.time.Clock;
 @Configuration
 public class AppConfig {
     private static final Logger LOGGER = LoggerFactory.getLogger(AppConfig.class);
+    static final String SESSION_SECRET_PLACEHOLDER = "isi_session_secret_acak_minimal_32_karakter";
 
     @Bean
     public ApplicationRunner logDatabaseConfiguration(
@@ -153,6 +159,28 @@ public class AppConfig {
     }
 
     @Bean
+    public SessionTokenService sessionTokenService(@Value("${app.session-secret:}") String configuredSecret) {
+        byte[] secret;
+        if (isConfiguredSessionSecret(configuredSecret)) {
+            secret = configuredSecret.getBytes(StandardCharsets.UTF_8);
+        } else {
+            secret = new byte[32];
+            new SecureRandom().nextBytes(secret);
+            LOGGER.warn("SESSION_SECRET belum diatur atau terlalu pendek; cookie login tidak berlaku setelah restart");
+        }
+        SessionTokenService service = new HmacSessionTokenService(secret);
+        AuthSession.configure(service);
+        return service;
+    }
+
+    static boolean isConfiguredSessionSecret(String configuredSecret) {
+        return configuredSecret != null
+                && !configuredSecret.isBlank()
+                && configuredSecret.length() >= 32
+                && !SESSION_SECRET_PLACEHOLDER.equals(configuredSecret);
+    }
+
+    @Bean
     public FileStorage fileStorage(@Value("${app.upload-dir:uploads}") String uploadDir) {
         return new FileStorage(uploadDir);
     }
@@ -162,7 +190,7 @@ public class AppConfig {
     public ApplicationRunner seedRootAdmin(
             AuthUseCase authUseCase,
             @Value("${app.root-username:admin}") String rootUsername,
-            @Value("${app.root-password:admin}") String rootPassword
+            @Value("${app.root-password:}") String rootPassword
     ) {
         return args -> authUseCase.ensureRootAdmin(rootUsername, rootPassword);
     }

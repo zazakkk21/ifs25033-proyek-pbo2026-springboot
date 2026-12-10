@@ -66,17 +66,21 @@ class AuthUseCaseTests {
 
         assertValidation("ROOT_USERNAME tidak boleh kosong", () -> useCase.ensureRootAdmin(null, "root"));
         assertValidation("ROOT_USERNAME tidak boleh kosong", () -> useCase.ensureRootAdmin("  ", "root"));
-        assertValidation("ROOT_PASSWORD tidak boleh kosong", () -> useCase.ensureRootAdmin("admin", null));
-        assertValidation("ROOT_PASSWORD tidak boleh kosong", () -> useCase.ensureRootAdmin("admin", ""));
+        String rootPasswordError = "ROOT_PASSWORD wajib diisi di .env (minimal 8 karakter)";
+        assertValidation(rootPasswordError, () -> useCase.ensureRootAdmin("admin", null));
+        assertValidation(rootPasswordError, () -> useCase.ensureRootAdmin("admin", ""));
+        assertValidation(rootPasswordError, () -> useCase.ensureRootAdmin("admin", "1234567"));
+        assertValidation(rootPasswordError, () -> useCase.ensureRootAdmin("admin", "        "));
 
         User existing = repository.saveNew("admin", "existing-hash", "Nama Admin", Role.ADMIN);
-        assertSame(existing, useCase.ensureRootAdmin(" admin ", "new-secret"));
+        assertValidation(rootPasswordError, () -> useCase.ensureRootAdmin(" admin ", "1234567"));
+        assertSame(existing, useCase.ensureRootAdmin(" admin ", "password8"));
 
-        User root = useCase.ensureRootAdmin("root", "short");
+        User root = useCase.ensureRootAdmin("root", "password8");
         assertEquals(Role.ADMIN, root.getRole());
         assertEquals("Administrator", root.getFullName());
-        assertNotEquals("short", root.getPasswordHash());
-        assertTrue(passwordHasher.matches("short", root.getPasswordHash()));
+        assertNotEquals("password8", root.getPasswordHash());
+        assertTrue(passwordHasher.matches("password8", root.getPasswordHash()));
     }
 
     private static void assertValidation(String message, CheckedAction action) {

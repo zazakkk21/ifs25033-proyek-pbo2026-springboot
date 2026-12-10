@@ -53,8 +53,8 @@ public class AuthUseCase {
         if (rootUsername == null || rootUsername.trim().isEmpty()) {
             throw new ValidationException("ROOT_USERNAME tidak boleh kosong");
         }
-        if (rootPassword == null || rootPassword.isEmpty()) {
-            throw new ValidationException("ROOT_PASSWORD tidak boleh kosong");
+        if (rootPassword == null || rootPassword.isBlank() || rootPassword.length() < 8) {
+            throw new ValidationException("ROOT_PASSWORD wajib diisi di .env (minimal 8 karakter)");
         }
         return userRepository.findByUsername(rootUsername.trim())
                 .orElseGet(() -> userRepository.saveNew(

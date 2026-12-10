@@ -7,6 +7,7 @@ import org.delcom.ifs25033springbootkepanitiaan.adapter.repository.JdbcSeksiRepo
 import org.delcom.ifs25033springbootkepanitiaan.domain.repository.IAcaraRepository;
 import org.delcom.ifs25033springbootkepanitiaan.domain.repository.IAiRundownService;
 import org.delcom.ifs25033springbootkepanitiaan.domain.repository.IRundownItemRepository;
+import org.delcom.ifs25033springbootkepanitiaan.domain.SessionTokenService;
 import org.delcom.ifs25033springbootkepanitiaan.domain.repository.ISeksiRepository;
 import org.delcom.ifs25033springbootkepanitiaan.domain.repository.IUserRepository;
 import org.delcom.ifs25033springbootkepanitiaan.usecase.AcaraUseCase;
@@ -52,6 +53,7 @@ class AppConfigIntegrationTests {
         assertInstanceOf(Clock.class, context.getBean(Clock.class));
         assertInstanceOf(IUserRepository.class, context.getBean(IUserRepository.class));
         assertInstanceOf(UserUseCase.class, context.getBean(UserUseCase.class));
+        assertInstanceOf(SessionTokenService.class, context.getBean(SessionTokenService.class));
         assertEquals(1, context.getBeanNamesForType(AppConfig.SchemaReady.class).length);
 
         String databaseUrl;
@@ -59,7 +61,7 @@ class AppConfigIntegrationTests {
             databaseUrl = connection.getMetaData().getURL();
         }
         assertTrue(databaseUrl.startsWith("jdbc:h2:"));
-        var admin = context.getBean(IUserRepository.class).findByUsername("admin").orElseThrow();
+        var admin = context.getBean(IUserRepository.class).findByUsername("test-admin").orElseThrow();
         assertEquals(3, context.getBean(IAcaraRepository.class).findByUserId(admin.getId()).size());
         assertTrue(context.getBean(ISeksiRepository.class).findByAcaraId(
                 context.getBean(IAcaraRepository.class).findByUserId(admin.getId()).getFirst().getId()

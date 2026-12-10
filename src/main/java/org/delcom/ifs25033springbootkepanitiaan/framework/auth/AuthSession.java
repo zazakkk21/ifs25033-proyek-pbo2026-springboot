@@ -7,9 +7,12 @@ import com.vaadin.flow.server.VaadinSession;
 import com.vaadin.flow.server.WrappedSession;
 import jakarta.servlet.http.Cookie;
 import org.delcom.ifs25033springbootkepanitiaan.domain.entity.User;
+import org.delcom.ifs25033springbootkepanitiaan.domain.SessionTokenService;
 import org.delcom.ifs25033springbootkepanitiaan.domain.repository.IUserRepository;
 
+import java.time.Instant;
 import java.util.Optional;
+import java.util.OptionalInt;
 
 /**
  * Menyimpan sesi login di VaadinSession, HTTP session, dan cookie
@@ -21,8 +24,13 @@ public final class AuthSession {
     private static final String LOGGED_OUT_KEY = "authLoggedOut";
     private static final String COOKIE_NAME = "kepanitiaan_uid";
     private static final int COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 7;
+    private static volatile SessionTokenService tokenService;
 
     private AuthSession() {
+    }
+
+    public static void configure(SessionTokenService sessionTokenService) {
+        tokenService = sessionTokenService;
     }
 
     public static void login(User user) {
@@ -140,13 +148,13 @@ public final class AuthSession {
 
     private static void writeUserCookie(int userId) {
         VaadinResponse response = VaadinService.getCurrentResponse();
-        if (response == null) {
+        SessionTokenService service = tokenService;
+        if (response == null || service == null) {
             return;
         }
-        Cookie cookie = new Cookie(COOKIE_NAME, String.valueOf(userId));
-        cookie.setPath("/");
-        cookie.setHttpOnly(true);
-        cookie.setMaxAge(COOKIE_MAX_AGE_SECONDS);
+        Instant expiresAt = Instant.now().plusSeconds(COOKIE_MAX_AGE_SECONDS);
+        String token = service.issue(userId, expiresAt);
+        Cookie cookie = newSessionCookie(token, COOKIE_MAX_AGE_SECONDS);
         response.addCookie(cookie);
     }
 
@@ -155,11 +163,7 @@ public final class AuthSession {
         if (response == null) {
             return;
         }
-        Cookie cookie = new Cookie(COOKIE_NAME, "");
-        cookie.setPath("/");
-        cookie.setHttpOnly(true);
-        cookie.setMaxAge(0);
-        response.addCookie(cookie);
+        response.addCookie(newSessionCookie("", 0));
     }
 
     private static Integer readUserIdFromCookie() {
@@ -173,13 +177,33 @@ public final class AuthSession {
         }
         for (Cookie cookie : cookies) {
             if (COOKIE_NAME.equals(cookie.getName())) {
-                try {
-                    return Integer.parseInt(cookie.getValue());
-                } catch (NumberFormatException ignored) {
+                SessionTokenService service = tokenService;
+                OptionalInt userId = service == null
+                        ? OptionalInt.empty()
+                        : service.verify(cookie.getValue(), Instant.now());
+                if (userId.isEmpty()) {
+                    clearUserCookie();
                     return null;
                 }
+                return userId.getAsInt();
             }
         }
         return null;
+    }
+
+    private static Cookie newSessionCookie(String value, int maxAge) {
+        Cookie cookie = new Cookie(COOKIE_NAME, value);
+        cookie.setPath("/");
+        cookie.setHttpOnly(true);
+        cookie.setSecure(isSecureRequest());
+        cookie.setAttribute("SameSite", "Lax");
+        cookie.setMaxAge(maxAge);
+        return cookie;
+    }
+
+    private static boolean isSecureRequest() {
+        VaadinRequest request = VaadinService.getCurrentRequest();
+        return request != null && (request.isSecure()
+                || "https".equalsIgnoreCase(request.getHeader("X-Forwarded-Proto")));
     }
 }

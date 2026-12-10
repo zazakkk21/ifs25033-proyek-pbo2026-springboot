@@ -7,3 +7,7 @@ spring:
   sql:
     init:
       mode: never
+app:
+  root-username: test-admin
+  root-password: password8
+  session-secret: test-session-secret-at-least-32-characters-long

@@ -15,8 +15,14 @@
 ## Aturan password
 
 - Password akun pengguna minimal 8 karakter saat registrasi dan perubahan profil.
-- Password disimpan sebagai hash BCrypt; password root dari konfigurasi tetap memakai BCrypt tanpa batas minimum 8 karakter.
+- Password disimpan sebagai hash BCrypt. Password akun root wajib disediakan melalui `ROOT_PASSWORD` dan minimal 8 karakter; aplikasi gagal saat startup bila tidak terpenuhi.
 - Domain mendefinisikan kontrak `PasswordHasher`; adapter `BCryptPasswordHasher` menyediakan implementasi BCrypt sehingga domain dan use case tidak bergantung pada Spring.
+
+## Keamanan sesi
+
+- Cookie login `kepanitiaan_uid` menyimpan token `v1` berisi ID pengguna, waktu kedaluwarsa, dan HMAC-SHA256. Server memverifikasi tanda tangan dengan perbandingan konstan waktu sebelum memulihkan pengguna dari database.
+- Cookie ID polos mudah dimanipulasi dan dapat membuat klien mengaku sebagai pengguna lain; format lama otomatis ditolak. Cookie memakai `HttpOnly`, `SameSite=Lax`, path `/`, umur tujuh hari, dan `Secure` ketika koneksi HTTPS terdeteksi.
+- `SESSION_SECRET` harus berisi sedikitnya 32 karakter dan bukan placeholder. Buat nilai acak di PowerShell dengan `[guid]::NewGuid().ToString('N') + [guid]::NewGuid().ToString('N')`, lalu simpan sebagai secret environment. Jika tidak sah, aplikasi membuat rahasia acak saat startup dan memberi peringatan; token cookie tidak bertahan setelah restart.
 
 ## Peran kelas domain
 
@@ -48,6 +54,7 @@
 - `DotEnvTests` memakai file sementara dan overload `load(Path)` untuk menguji format serta penanganan file; pengujian `load()` mengisolasi pemeriksaan file sehingga tidak membuka `.env` milik pengguna. Properti yang dibuat tes selalu dibersihkan.
 - `AppMainTests` memock `DotEnv` dan `SpringApplication`, sehingga `App.main` diuji tanpa membaca file konfigurasi asli atau menyalakan konteks Spring.
 - Tes `AuthUseCase` dan `UserUseCase` memakai repository InMemory serta BCrypt; tes mencakup validasi kredensial, autentikasi, profil, foto, dan akun root.
+- `HmacSessionTokenServiceTests` memeriksa token valid, mutasi klaim/tanda tangan, kedaluwarsa, format salah, dan kunci berbeda. `AppConfigTests` memastikan rahasia konfigurasi dipakai hanya jika memenuhi syarat; selain itu dibuat rahasia acak dan peringatan tanpa mencatat nilainya.
 - `JdbcUserRepositoryTests` memakai H2 mode PostgreSQL dan mencakup CRUD, username unik, foto nullable, generated key, serta pembungkusan kegagalan SQL dan penutupan resource.
 - `DomainExceptionTests` dan `UserTests` menguji constructor, getter, perubahan state, role, dan kontrak checked exception/serializable.
 - JaCoCo memeriksa counter INSTRUCTION, BRANCH, LINE, METHOD, dan CLASS dengan ambang 100%. Jangan menurunkan ambang atau menambah exclude; verifikasi rilis memakai `./mvnw -B clean verify -Pproduction`.

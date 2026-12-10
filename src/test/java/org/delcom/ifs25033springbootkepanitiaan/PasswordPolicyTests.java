@@ -43,10 +43,10 @@ class PasswordPolicyTests {
         UserRepository repository = new UserRepository();
         AuthUseCase authUseCase = new AuthUseCase(repository, passwordHasher);
 
-        var admin = authUseCase.ensureRootAdmin("admin", "root");
+        var admin = authUseCase.ensureRootAdmin("admin", "rootpass8");
 
         assertTrue(admin.getRole() == Role.ADMIN);
-        assertTrue(passwordHasher.matches("root", admin.getPasswordHash()));
+        assertTrue(passwordHasher.matches("rootpass8", admin.getPasswordHash()));
     }
 
     @Test

@@ -28,7 +28,8 @@ server:
 
 app:
   root-username: ${ROOT_USERNAME:admin}
-  root-password: ${ROOT_PASSWORD:admin}
+  root-password: ${ROOT_PASSWORD:}
+  session-secret: ${SESSION_SECRET:}
   upload-dir: ${UPLOAD_DIR:uploads}
 
 vaadin:
